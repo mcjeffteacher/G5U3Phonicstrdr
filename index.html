@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TR & DR Phonics Adventure</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Fredoka',sans-serif;
+}
+
+body{
+  overflow-x:hidden;
+  background:linear-gradient(180deg,#b8ecff,#dff8ff);
+  min-height:100vh;
+  color:#333;
+}
+
+.cloud{
+  position:fixed;
+  background:white;
+  width:160px;
+  height:60px;
+  border-radius:50px;
+  opacity:.6;
+  animation:float 30s linear infinite;
+}
+
+.cloud::before,
+.cloud::after{
+  content:'';
+  position:absolute;
+  background:white;
+  border-radius:50%;
+}
+
+.cloud::before{
+  width:70px;
+  height:70px;
+  top:-30px;
+  left:20px;
+}
+
+.cloud::after{
+  width:90px;
+  height:90px;
+  top:-40px;
+  right:20px;
+}
+
+@keyframes float{
+  from{transform:translateX(-200px);}
+  to{transform:translateX(120vw);}
+}
+
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+  position:relative;
+  z-index:5;
+}
+
+.topbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  justify-content:space-between;
+  align-items:center;
+  background:white;
+  padding:15px;
+  border-radius:25px;
+  box-shadow:0 10px 20px rgba(0,0,0,.1);
+}
+
+.scoreBox{
+  font-size:1.3rem;
+  background:#fff3b0;
+  padding:10px 20px;
+  border-radius:20px;
+}
+
+.progress{
+  width:100%;
+  height:20px;
+  background:#ddd;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:15px;
+}
+
+.progressFill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#ff9f43,#ff6b6b);
+  transition:.5s;
+}
+
+.title{
+  text-align:center;
+  font-size:3rem;
+  margin:20px 0;
+  color:#ff6b6b;
+  text-shadow:2px 2px white;
+}
+
+.gameCard{
+  background:white;
+  border-radius:30px;
+  padding:25px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.wordImg{
+  width:300px;
+  max-width:90%;
+  margin:20px auto;
+  display:block;
+  border-radius:25px;
+}
+
+.mascot{
+  font-size:80px;
+  animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-10px);}
+}
+
+.bigBtn{
+  border:none;
+  padding:18px 30px;
+  font-size:1.2rem;
+  border-radius:25px;
+  cursor:pointer;
+  margin:10px;
+  transition:.2s;
+  color:white;
+}
+
+.bigBtn:hover{
+  transform:scale(1.05);
+}
+
+.micBtn{
+  background:#ff6b6b;
+}
+
+.listenBtn{
+  background:#6c5ce7;
+}
+
+.controlBtn{
+  background:#00b894;
+}
+
+.soundwave{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  gap:5px;
+  height:60px;
+  margin-top:20px;
+  visibility:hidden;
+}
+
+.soundwave.active{
+  visibility:visible;
+}
+
+.soundwave span{
+  width:8px;
+  background:#ff6b6b;
+  border-radius:10px;
+  animation:wave 1s infinite ease-in-out;
+}
+
+.soundwave span:nth-child(2){animation-delay:.1s}
+.soundwave span:nth-child(3){animation-delay:.2s}
+.soundwave span:nth-child(4){animation-delay:.3s}
+.soundwave span:nth-child(5){animation-delay:.4s}
+
+@keyframes wave{
+  0%,100%{height:10px;}
+  50%{height:50px;}
+}
+
+.feedback{
+  font-size:2rem;
+  margin-top:20px;
+  min-height:50px;
+}
+
+.hearts{
+  font-size:2rem;
+  margin:15px;
+}
+
+.wordSlots{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:20px 0;
+}
+
+.slot{
+  width:50px;
+  height:60px;
+  border-bottom:5px solid #333;
+  font-size:2rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.keyboard{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(50px,1fr));
+  gap:10px;
+  max-width:800px;
+  margin:auto;
+}
+
+.key{
+  padding:15px;
+  font-size:1.3rem;
+  border:none;
+  border-radius:15px;
+  background:#74b9ff;
+  color:white;
+  cursor:pointer;
+}
+
+.key.used{
+  background:#555;
+  opacity:.6;
+}
+
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:100;
+}
+
+.popupContent{
+  background:white;
+  padding:40px;
+  border-radius:30px;
+  text-align:center;
+  max-width:500px;
+}
+
+.stars{
+  font-size:4rem;
+}
+
+.shake{
+  animation:shake .4s;
+}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-10px)}
+  75%{transform:translateX(10px)}
+}
+
+@media(max-width:700px){
+
+  .title{
+    font-size:2rem;
+  }
+
+  .slot{
+    width:40px;
+    height:50px;
+  }
+
+  .bigBtn{
+    width:100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cloud" style="top:40px;"></div>
+<div class="cloud" style="top:150px; animation-delay:10s;"></div>
+
+<div class="container">
+
+<div class="topbar">
+  <div class="scoreBox">⭐ Score: <span id="score">0</span>/12</div>
+  <div class="scoreBox">📚 Word <span id="wordNum">1</span>/6</div>
+
+  <div>
+    <button class="bigBtn controlBtn" onclick="restartGame()">🔄 Restart</button>
+    <button class="bigBtn controlBtn" onclick="toggleMute(this)">🔊 Mute</button>
+    <button class="bigBtn controlBtn" onclick="goFullscreen()">⛶ Fullscreen</button>
+  </div>
+</div>
+
+<div class="progress">
+  <div class="progressFill" id="progressFill"></div>
+</div>
+
+<h1 class="title">TR & DR Phonics Adventure</h1>
+
+<div class="gameCard" id="gameCard">
+
+<div class="mascot">🐻</div>
+
+<h2 id="instruction">Look, Say, and Spell!</h2>
+
+<img id="wordImage" class="wordImg">
+
+<div class="soundwave" id="soundwave">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<div class="feedback" id="feedback"></div>
+
+<div id="speakSection">
+
+  <button class="bigBtn listenBtn" onclick="listenWord()">
+    🔊 Listen to the Word
+  </button>
+
+  <button class="bigBtn micBtn" onclick="startListening()">
+    🎤 Say the Word
+  </button>
+
+</div>
+
+<div id="spellSection" style="display:none;">
+
+  <div class="hearts" id="hearts"></div>
+
+  <div class="wordSlots" id="wordSlots"></div>
+
+  <div class="keyboard" id="keyboard"></div>
+
+</div>
+
+</div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="popupContent">
+    <div class="stars">🏆✨🎉</div>
+    <h1>Amazing Job!</h1>
+    <h2>You got 12 points!</h2>
+    <br>
+    <button class="bigBtn micBtn" onclick="restartGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+
+/* =========================
+   TEACHER EDITABLE WORDS
+========================= */
+
+const words = [
+  {
+    word:"dragonfly",
+    image:"https://i.postimg.cc/vZgfvtXC/dragonfly.png"
+  },
+  {
+    word:"draw",
+    image:"https://i.postimg.cc/FHd3xVD5/draw.png"
+  },
+  {
+    word:"drum",
+    image:"https://i.postimg.cc/zGbKkF0r/drum.png"
+  },
+  {
+    word:"train",
+    image:"https://i.postimg.cc/CxBk4smx/train.png"
+  },
+  {
+    word:"tree",
+    image:"https://i.postimg.cc/y8M9p3bJ/tree.png"
+  },
+  {
+    word:"truck",
+    image:"https://i.postimg.cc/fRGXqSrd/truck.png"
+  }
+];
+
+/* ========================= */
+
+let current = 0;
+let score = 0;
+let hearts = 5;
+let muted = false;
+
+const feedback = document.getElementById("feedback");
+const wordImage = document.getElementById("wordImage");
+const wordSlots = document.getElementById("wordSlots");
+const keyboard = document.getElementById("keyboard");
+const spellSection = document.getElementById("spellSection");
+const speakSection = document.getElementById("speakSection");
+const heartsDiv = document.getElementById("hearts");
+const progressFill = document.getElementById("progressFill");
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+if(recognition){
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 5;
+}
+
+function loadWord(){
+
+  hearts = 5;
+
+  const item = words[current];
+
+  wordImage.src = item.image;
+
+  document.getElementById("wordNum").innerText = current + 1;
+
+  spellSection.style.display = "none";
+  speakSection.style.display = "block";
+
+  feedback.innerHTML = "";
+
+  updateProgress();
+}
+
+function updateProgress(){
+
+  progressFill.style.width = ((current)/words.length)*100 + "%";
+
+  document.getElementById("score").innerText = score;
+}
+
+function speak(text){
+
+  if(muted) return;
+
+  const utter = new SpeechSynthesisUtterance(text);
+
+  utter.lang = "en-US";
+  utter.rate = 0.9;
+
+  speechSynthesis.speak(utter);
+}
+
+function listenWord(){
+
+  const word = words[current].word;
+
+  const utter = new SpeechSynthesisUtterance(word);
+
+  utter.lang = "en-US";
+  utter.rate = 0.8;
+
+  speechSynthesis.speak(utter);
+}
+
+function playCorrect(){
+
+  if(muted) return;
+
+  const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3");
+
+  audio.play();
+}
+
+function playWrong(){
+
+  if(muted) return;
+
+  const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3");
+
+  audio.play();
+}
+
+function playCheer(){
+
+  if(muted) return;
+
+  const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3");
+
+  audio.play();
+}
+
+function startListening(){
+
+  if(!recognition){
+
+    alert("Speech Recognition is not supported on this device.");
+
+    return;
+  }
+
+  const wave = document.getElementById("soundwave");
+
+  wave.classList.add("active");
+
+  recognition.start();
+
+  recognition.onresult = function(event){
+
+    wave.classList.remove("active");
+
+    const result = event.results[0][0].transcript.toLowerCase();
+
+    const answer = words[current].word.toLowerCase();
+
+    if(checkLooseMatch(result,answer)){
+
+      const levels = ["Good!","Great!","Best!"];
+
+      const chosen = levels[Math.floor(Math.random()*levels.length)];
+
+      feedback.innerHTML = chosen + " 🎉";
+
+      speak(chosen);
+
+      playCorrect();
+
+      score++;
+
+      updateProgress();
+
+      setTimeout(()=>{
+        startSpelling();
+      },1200);
+
+    }else{
+
+      feedback.innerHTML = "Try Again 😊";
+
+      speak("Try again");
+
+      playWrong();
+
+      document.getElementById("gameCard").classList.add("shake");
+
+      setTimeout(()=>{
+        document.getElementById("gameCard").classList.remove("shake");
+      },500);
+    }
+
+  };
+
+  recognition.onerror = function(){
+
+    wave.classList.remove("active");
+
+    feedback.innerHTML = "Try Again 😊";
+  };
+}
+
+function checkLooseMatch(spoken,answer){
+
+  spoken = spoken.replace(/\s/g,'');
+
+  if(spoken.includes(answer)) return true;
+
+  if(answer.startsWith("dr") && spoken.startsWith("dr")) return true;
+
+  if(answer.startsWith("tr") && spoken.startsWith("tr")) return true;
+
+  if(spoken.substring(0,3) === answer.substring(0,3)) return true;
+
+  return false;
+}
+
+function startSpelling(){
+
+  spellSection.style.display = "block";
+
+  speakSection.style.display = "none";
+
+  const word = words[current].word;
+
+  renderHearts();
+
+  wordSlots.innerHTML = "";
+
+  for(let letter of word){
+
+    const div = document.createElement("div");
+
+    div.className = "slot";
+
+    div.dataset.letter = letter;
+
+    wordSlots.appendChild(div);
+  }
+
+  createKeyboard();
+}
+
+function renderHearts(){
+
+  heartsDiv.innerHTML = "";
+
+  for(let i=0;i<hearts;i++){
+
+    heartsDiv.innerHTML += "❤️";
+  }
+}
+
+function createKeyboard(){
+
+  keyboard.innerHTML = "";
+
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+
+  letters.split("").forEach(letter=>{
+
+    const btn = document.createElement("button");
+
+    btn.className = "key";
+
+    btn.innerText = letter;
+
+    btn.onclick = ()=>chooseLetter(letter,btn);
+
+    keyboard.appendChild(btn);
+  });
+}
+
+function chooseLetter(letter,btn){
+
+  btn.disabled = true;
+
+  btn.classList.add("used");
+
+  const word = words[current].word;
+
+  if(word.includes(letter)){
+
+    playCorrect();
+
+    [...wordSlots.children].forEach(slot=>{
+
+      if(slot.dataset.letter === letter){
+
+        slot.innerText = letter;
+      }
+    });
+
+  }else{
+
+    hearts--;
+
+    renderHearts();
+
+    playWrong();
+
+    document.getElementById("gameCard").classList.add("shake");
+
+    setTimeout(()=>{
+      document.getElementById("gameCard").classList.remove("shake");
+    },500);
+
+    if(hearts <= 0){
+
+      feedback.innerHTML = "Try Again 😊";
+
+      speak("Try again");
+
+      setTimeout(()=>{
+        startSpelling();
+      },1200);
+
+      return;
+    }
+  }
+
+  checkWin();
+}
+
+function checkWin(){
+
+  const slots = [...wordSlots.children];
+
+  const done = slots.every(slot=>slot.innerText !== "");
+
+  if(done){
+
+    score++;
+
+    updateProgress();
+
+    feedback.innerHTML = "Excellent! 🌟";
+
+    speak("Excellent");
+
+    playCheer();
+
+    current++;
+
+    if(current >= words.length){
+
+      endGame();
+
+    }else{
+
+      setTimeout(()=>{
+        loadWord();
+      },1500);
+    }
+  }
+}
+
+function endGame(){
+
+  progressFill.style.width = "100%";
+
+  document.getElementById("popup").style.display = "flex";
+
+  playCheer();
+
+  confetti({
+    particleCount:250,
+    spread:120
+  });
+}
+
+function restartGame(){
+
+  current = 0;
+
+  score = 0;
+
+  document.getElementById("popup").style.display = "none";
+
+  loadWord();
+}
+
+function toggleMute(button){
+
+  muted = !muted;
+
+  button.innerHTML = muted ? "🔇 Unmute" : "🔊 Mute";
+}
+
+function goFullscreen(){
+
+  if(document.documentElement.requestFullscreen){
+
+    document.documentElement.requestFullscreen();
+  }
+}
+
+loadWord();
+
+</script>
+
+</body>
+</html>
